@@ -1,6 +1,7 @@
 """Unit tests for Feature 1: Rule responder."""
 
 import io
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -84,10 +85,11 @@ class TestRuleResponder(unittest.TestCase):
             with self.subTest(exit_word=exit_word):
                 stdout = io.StringIO()
                 with (
+                    tempfile.TemporaryDirectory() as tmpdir,
                     patch("builtins.input", side_effect=["hello", exit_word]),
                     patch("sys.stdout", stdout),
                 ):
-                    run_chat()
+                    run_chat(history_dir=tmpdir)
                 output = stdout.getvalue()
                 self.assertIn("Bot: Hello! How can I help you today?", output)
                 self.assertIn("Bot: Goodbye! Have a great day.", output)
@@ -95,10 +97,11 @@ class TestRuleResponder(unittest.TestCase):
     def test_run_chat_handles_eof(self) -> None:
         stdout = io.StringIO()
         with (
+            tempfile.TemporaryDirectory() as tmpdir,
             patch("builtins.input", side_effect=EOFError),
             patch("sys.stdout", stdout),
         ):
-            run_chat()
+            run_chat(history_dir=tmpdir)
         self.assertIn("Chat Bot ready.", stdout.getvalue())
 
 

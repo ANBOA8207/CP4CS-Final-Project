@@ -2,6 +2,7 @@
 
 import io
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -104,10 +105,11 @@ class TestMarkovGenerator(unittest.TestCase):
     def test_validation_11_bye_exit_preserved(self) -> None:
         stdout = io.StringIO()
         with (
+            tempfile.TemporaryDirectory() as tmpdir,
             patch("builtins.input", side_effect=["bye"]),
             patch("sys.stdout", stdout),
         ):
-            run_chat()
+            run_chat(history_dir=tmpdir)
         self.assertIn("Bot: Goodbye! Have a great day.", stdout.getvalue())
 
 

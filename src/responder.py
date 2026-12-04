@@ -13,6 +13,9 @@ FALLBACK_REPLY = (
 RULES: dict[str, str] = {
     r"\bmy name is ([A-Za-z][A-Za-z'-]*)": "Nice to meet you, {0}.",
     r"\b(bye|goodbye)\b": "Goodbye! Have a great day.",
+    r"\b(what is my name|do you know my name|who am i)\b": (
+        "You haven't told me your name yet."
+    ),
     r"\b(who are you|what are you|what is your name)\b": (
         "I am a CS 212 rule-based chat bot."
     ),
@@ -30,11 +33,19 @@ RULES: dict[str, str] = {
     r"\b(sorry|apologize)\b": "No worries at all!",
 }
 
+PERSONALIZED_REPLIES: dict[str, str] = {
+    "You haven't told me your name yet.": "Your name is {name}.",
+    "Hello! How can I help you today?": "Hello, {name}! How can I help you today?",
+    "You're welcome!": "You're welcome, {name}!",
+    "Goodbye! Have a great day.": "Goodbye, {name}! Have a great day.",
+}
+
 
 # STUDENT WRITES: function that finds the reply for a message
 def find_reply(
     message: str,
     fallback_fn: Callable[[str], str | None] | None = None,
+    user_name: str | None = None,
 ) -> str:
     """Return the first matching rule reply for message, or a fallback."""
     if not isinstance(message, str) or not message.strip():
@@ -43,6 +54,8 @@ def find_reply(
     for pattern, template in RULES.items():
         match = re.search(pattern, message, re.IGNORECASE)
         if match:
+            if user_name and template in PERSONALIZED_REPLIES:
+                return PERSONALIZED_REPLIES[template].format(name=user_name)
             if match.groups():
                 return template.format(*match.groups())
             return template

@@ -1,0 +1,10 @@
+user: my name is Ada
+bot: Nice to meet you, Ada.
+user: hello
+bot: Hello, Ada! How can I help you today?
+user: what is my name?
+bot: Your name is Ada.
+user: thanks
+bot: You're welcome, Ada!
+user: bye
+bot: Goodbye, Ada! Have a great day.

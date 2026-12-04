@@ -1,0 +1,8 @@
+user: my name is Angel
+bot: Nice to meet you, Angel.
+user: hello
+bot: Hello, Angel! How can I help you today?
+user: what is my name?
+bot: Your name is Angel.
+user: bye
+bot: Goodbye, Angel! Have a great day.
