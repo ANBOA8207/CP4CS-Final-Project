@@ -1,0 +1,46 @@
+"""Rule-based responder for Feature 1."""
+
+import re
+
+EMPTY_REPLY = "Say something and I will reply."
+FALLBACK_REPLY = (
+    "I'm not sure how to reply to that yet. "
+    "Try saying 'help' or telling me your name."
+)
+
+# STUDENT WRITES: rule table data structure
+RULES: dict[str, str] = {
+    r"\bmy name is ([A-Za-z][A-Za-z'-]*)": "Nice to meet you, {0}.",
+    r"\b(bye|goodbye)\b": "Goodbye! Have a great day.",
+    r"\b(who are you|what are you|what is your name)\b": (
+        "I am a CS 212 rule-based chat bot."
+    ),
+    r"\bwhat can you do\b": (
+        "I can match patterns to reply to greetings, thanks, "
+        "your name, and questions about me."
+    ),
+    r"\bhow are you\b": "I am doing well, thanks for asking!",
+    r"\b(thanks|thank you)\b": "You're welcome!",
+    r"\bhelp\b": (
+        "Try saying hello, telling me 'my name is ...', "
+        "asking who I am, or typing 'bye' to exit."
+    ),
+    r"\b(hello|hi|hey)\b": "Hello! How can I help you today?",
+    r"\b(sorry|apologize)\b": "No worries at all!",
+}
+
+
+# STUDENT WRITES: function that finds the reply for a message
+def find_reply(message: str) -> str:
+    """Return the first matching rule reply for message, or a safe fallback."""
+    if not isinstance(message, str) or not message.strip():
+        return EMPTY_REPLY
+
+    for pattern, template in RULES.items():
+        match = re.search(pattern, message, re.IGNORECASE)
+        if match:
+            if match.groups():
+                return template.format(*match.groups())
+            return template
+
+    return FALLBACK_REPLY
