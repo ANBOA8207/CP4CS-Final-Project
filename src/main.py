@@ -11,12 +11,14 @@ from pathlib import Path
 import re
 
 try:
+    from src.analyser import run_analyser
     from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from src.mood import MoodResponder
     from src.responder import find_reply
     from src.session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
     from src.spellcheck import SpellChecker, format_suggestions
 except ModuleNotFoundError:
+    from analyser import run_analyser
     from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from mood import MoodResponder
     from responder import find_reply
@@ -41,6 +43,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=VALID_MODEL_TYPES,
         default=DEFAULT_MODEL_TYPE,
         help="Markov model order to use when no rule matches.",
+    )
+    parser.add_argument(
+        "--analyse",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="FILENAME",
+        help="Analyse a saved transcript from history/ instead of starting chat.",
+    )
+    parser.add_argument(
+        "--include-stopwords",
+        action="store_true",
+        help="Include common stopwords when running --analyse.",
     )
     return parser.parse_args(argv)
 
@@ -93,4 +108,10 @@ def run_chat(
 
 if __name__ == "__main__":
     cli_args = parse_args()
-    run_chat(model_type=cli_args.model)
+    if cli_args.analyse is not None:
+        run_analyser(
+            target=cli_args.analyse,
+            ignore_stopwords=False if cli_args.include_stopwords else None,
+        )
+    else:
+        run_chat(model_type=cli_args.model)

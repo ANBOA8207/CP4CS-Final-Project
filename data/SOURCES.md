@@ -18,3 +18,12 @@
 - **Raw Text URL:** https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt
 - **Local File:** `data/words.txt`
 - **Notes:** Lowercase alphabetic English word list, one word per line, used for set-based spell checking.
+
+## English Stopwords List (Feature 7)
+- **Title:** Stopwords ISO — English (`stopwords-en.txt`)
+- **Author / Maintainer:** stopwords-iso contributors
+- **License:** MIT License (confirmed from repository `LICENSE`)
+- **Repository URL:** https://github.com/stopwords-iso/stopwords-en
+- **Raw Text URL:** https://raw.githubusercontent.com/stopwords-iso/stopwords-en/master/stopwords-en.txt
+- **Local File:** `data/stopwords.txt`
+- **Notes:** Lowercase English stopwords list (1,298 entries), one word per line, optionally ignored when analysing user transcripts.
