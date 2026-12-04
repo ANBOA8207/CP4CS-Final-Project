@@ -1,0 +1,16 @@
+user: Akwaaba
+bot: Akwaaba! (Welcome!) Glad you are here.
+user: Maakye
+bot: Maakye! (Good morning!) Hope your morning is going well.
+user: Ete sen?
+bot: Me ho yɛ! (I am fine!) Thanks for asking.
+user: Medaase
+bot: You're welcome! ('Medaase' means 'thank you'.)
+user: Woezo
+bot: Woezɔ! (Welcome!) Happy to chat with you.
+user: Akpe kaka
+bot: Akpe kaka! (Thank you very much!) You're very welcome.
+user: chale
+bot: Chale! (Friend / buddy!) Good to hear from you.
+user: bye
+bot: Goodbye, Angel! Have a great day.

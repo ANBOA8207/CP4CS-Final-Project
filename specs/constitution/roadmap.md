@@ -31,3 +31,6 @@ All features are built in order using spec-driven development (`requirements.md`
 9. **02-colours-and-commands** (`specs/extensions/02-colours-and-commands/`, branch `colours-and-commands`, and `EXTENSIONS.md`)
    - Colour `"You:"`, `"Bot:"`, and bot reply text with ANSI escape codes from the standard library when writing to a real terminal (automatically disabled when piped/redirected, in tests, or when `NO_COLOR` is set).
    - Add a pre-rule slash-command menu (`/help`, `/clear`, `/history`, and unknown `/command` error) that ignores slashes inside normal sentences and does not record commands into session turns, mood, or name.
+10. **03-ghana-flavour** (`specs/extensions/03-ghana-flavour/`, branch `ghana-flavour`, and `EXTENSIONS.md`)
+    - Add a dedicated rule table in `src/ghana_rules.py` for Twi, Ewe, and Ghanaian chat phrases (each with a reply and English meaning, supporting both Unicode letters `ɛ`, `ɔ` and plain ASCII spellings), checked after existing `RULES` so existing rules keep their exact order and replies.
+    - Register Ghanaian phrase words as known words for `SpellChecker` in `run_chat()` so they are never flagged as misspelled, without changing Features 1–7 or Extensions 1–2.

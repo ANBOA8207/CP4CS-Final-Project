@@ -50,19 +50,33 @@ def format_suggestions(suggestions: list[tuple[str, str]]) -> str | None:
 class SpellChecker:
     """Checks messages against a set of known words and suggests close matches."""
 
-    def __init__(self, known_words: set[str] | None = None) -> None:
+    def __init__(
+        self,
+        known_words: set[str] | None = None,
+        extra_words: set[str] | None = None,
+    ) -> None:
         self.known_words: set[str] = (
             set(known_words) if known_words is not None else set()
         )
+        if extra_words:
+            self.known_words.update(
+                word.strip().lower()
+                for word in extra_words
+                if isinstance(word, str) and word.strip()
+            )
         # Pre-group sorted words by length so lookup compares only similar lengths.
         self._words_by_length: dict[int, list[str]] = {}
         for word in sorted(self.known_words):
             self._words_by_length.setdefault(len(word), []).append(word)
 
     @classmethod
-    def from_file(cls, path: Path | str = DEFAULT_WORDS_PATH) -> "SpellChecker":
+    def from_file(
+        cls,
+        path: Path | str = DEFAULT_WORDS_PATH,
+        extra_words: set[str] | None = None,
+    ) -> "SpellChecker":
         """Create a SpellChecker loaded from a word list file."""
-        return cls(load_word_list(path))
+        return cls(load_word_list(path), extra_words=extra_words)
 
     def suggest_word(self, word: str) -> str | None:
         """Return the closest known word within +/- 2 length and cutoff=0.6."""

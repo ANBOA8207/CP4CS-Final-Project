@@ -3,6 +3,11 @@
 from collections.abc import Callable
 import re
 
+try:
+    from src.ghana_rules import find_ghana_reply
+except ModuleNotFoundError:
+    from ghana_rules import find_ghana_reply
+
 EMPTY_REPLY = "Say something and I will reply."
 FALLBACK_REPLY = (
     "I'm not sure how to reply to that yet. "
@@ -59,6 +64,10 @@ def find_reply(
             if match.groups():
                 return template.format(*match.groups())
             return template
+
+    ghana_reply = find_ghana_reply(message)
+    if ghana_reply is not None:
+        return ghana_reply
 
     if fallback_fn is not None:
         fallback_reply = fallback_fn(message)

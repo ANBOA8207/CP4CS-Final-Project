@@ -20,6 +20,7 @@ try:
         parse_slash_command,
         should_use_color,
     )
+    from src.ghana_rules import GHANA_WORDS
     from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from src.mood import MoodResponder
     from src.responder import RULES, find_reply
@@ -49,6 +50,7 @@ except ModuleNotFoundError:
         parse_slash_command,
         should_use_color,
     )
+    from ghana_rules import GHANA_WORDS
     from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from mood import MoodResponder
     from responder import RULES, find_reply
@@ -148,7 +150,7 @@ def run_chat(
 ) -> None:
     """Run the interactive terminal chat loop."""
     generator = MarkovGenerator.from_file(model_type=model_type)
-    spell_checker = SpellChecker.from_file()
+    spell_checker = SpellChecker.from_file(extra_words=GHANA_WORDS)
     mood_responder = MoodResponder()
     session = ChatSession()
 
