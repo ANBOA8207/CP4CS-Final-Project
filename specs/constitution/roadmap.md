@@ -28,3 +28,6 @@ All features are built in order using spec-driven development (`requirements.md`
 8. **01-persistent-user-name** (`specs/extensions/01-persistent-user-name/`, branch `persistent-user-name`, and `EXTENSIONS.md`)
    - On startup, ask for the user's name if none is saved (accepting a bare name like `"Angel"`, `"I'm Angel"`, or `"my name is Ada"` while keeping rule priority intact and ignoring stopwords/mood words on bare inputs), or greet a returning user by name and mention the overall mood (`positive`, `negative`, or `neutral` via Feature 6 scoring) from their last session.
    - Store both fields in `data/user_profile.json` using the Python standard library `json` module, recovering safely from missing or corrupt files without altering Features 1–7 behaviour.
+9. **02-colours-and-commands** (`specs/extensions/02-colours-and-commands/`, branch `colours-and-commands`, and `EXTENSIONS.md`)
+   - Colour `"You:"`, `"Bot:"`, and bot reply text with ANSI escape codes from the standard library when writing to a real terminal (automatically disabled when piped/redirected, in tests, or when `NO_COLOR` is set).
+   - Add a pre-rule slash-command menu (`/help`, `/clear`, `/history`, and unknown `/command` error) that ignores slashes inside normal sentences and does not record commands into session turns, mood, or name.

@@ -13,6 +13,13 @@ import re
 
 try:
     from src.analyser import load_stopwords, run_analyser
+    from src.cli_ui import (
+        format_bot_line,
+        format_prompt,
+        handle_slash_command,
+        parse_slash_command,
+        should_use_color,
+    )
     from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from src.mood import MoodResponder
     from src.responder import RULES, find_reply
@@ -35,6 +42,13 @@ try:
     )
 except ModuleNotFoundError:
     from analyser import load_stopwords, run_analyser
+    from cli_ui import (
+        format_bot_line,
+        format_prompt,
+        handle_slash_command,
+        parse_slash_command,
+        should_use_color,
+    )
     from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from mood import MoodResponder
     from responder import RULES, find_reply
@@ -152,6 +166,8 @@ def run_chat(
         markov_reply = generator.generate_reply(message)
         return f"{mood_reply} {markov_reply}" if markov_reply else mood_reply
 
+    use_color = should_use_color()
+
     print(
         f"Model keys - bigram: {len(generator.successor_map)}, "
         f"trigram: {len(generator.trigram_map)} (active: {generator.model_type})"
@@ -159,14 +175,23 @@ def run_chat(
     print("Chat Bot ready. Type 'bye' or 'goodbye' to exit.")
     if profile_path is not None:
         for line in build_startup_lines(profile):
-            print(line)
+            print(format_bot_line(line.removeprefix("Bot: "), use_color))
 
     while True:
         try:
-            user_input = input("You: ")
+            user_input = input(format_prompt(use_color))
         except (EOFError, KeyboardInterrupt):
             print()
             break
+
+        command = parse_slash_command(user_input)
+        if command is not None:
+            cmd_output = handle_slash_command(command, session, use_color=use_color)
+            if command == "clear" and use_color:
+                print(cmd_output, end="")
+            else:
+                print(cmd_output)
+            continue
 
         suggestion_line = format_suggestions(spell_checker.check_message(user_input))
         if suggestion_line:
@@ -193,7 +218,7 @@ def run_chat(
                 profile.user_name = normalized
                 save_profile(profile, profile_path)
 
-        print(f"Bot: {reply}")
+        print(format_bot_line(reply, use_color))
 
         if is_exit_command(user_input):
             saved_path = session.save(build_history_path(history_dir))

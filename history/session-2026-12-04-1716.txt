@@ -1,0 +1,4 @@
+user: hello
+bot: Hello, Angel! How can I help you today?
+user: bye
+bot: Goodbye, Angel! Have a great day.
