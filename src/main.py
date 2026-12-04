@@ -1,8 +1,8 @@
 # CS 212 Final Project: Chat App
 # Student: Angel Brakoh Ofori-Atta
-# Help received: none
-# Tools used: Antigravity, Gemini 4 Hydrogen (High)
-# Extension: 01-persistent-user-name (ask and remember user's name across sessions)
+# Help received: Claude gave me guidance, reviewed and explained the spec drafts. In the assignment, some parts are marked STUDENT WRITES. These are the rule table and find_reply, count_words and build_successor_map, save and load, and the word list loading and membership check. Antigravity aided me to write these sections and explain them to my understanding so I can explan the code myself.
+# Tools used: Antigravity (Gemini 4 Hydrogen (Medium)), Claude, Terminal, Git, GitHub
+# Extension: 01-persistent-user-name (remembers name and last mood across sessions), 02-colours-and-commands (terminal colours and /help, /clear, /history), 03-ghana-flavour (Twi and Ewe greetings and Ghanaian phrases)
 
 """CLI entry point for the CS 212 Chat App."""
 
