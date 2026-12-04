@@ -99,7 +99,7 @@ class TestTrigramModel(unittest.TestCase):
             patch("builtins.input", side_effect=["hello", "bye"]),
             patch("sys.stdout", stdout),
         ):
-            run_chat(history_dir=tmpdir)
+            run_chat(history_dir=tmpdir, profile_path=None)
         output = stdout.getvalue()
         self.assertIn(
             "Model keys - bigram: 14735, trigram: 22936 (active: trigram)",

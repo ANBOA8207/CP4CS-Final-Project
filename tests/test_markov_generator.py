@@ -109,7 +109,7 @@ class TestMarkovGenerator(unittest.TestCase):
             patch("builtins.input", side_effect=["bye"]),
             patch("sys.stdout", stdout),
         ):
-            run_chat(history_dir=tmpdir)
+            run_chat(history_dir=tmpdir, profile_path=None)
         self.assertIn("Bot: Goodbye! Have a great day.", stdout.getvalue())
 
 

@@ -89,7 +89,7 @@ class TestRuleResponder(unittest.TestCase):
                     patch("builtins.input", side_effect=["hello", exit_word]),
                     patch("sys.stdout", stdout),
                 ):
-                    run_chat(history_dir=tmpdir)
+                    run_chat(history_dir=tmpdir, profile_path=None)
                 output = stdout.getvalue()
                 self.assertIn("Bot: Hello! How can I help you today?", output)
                 self.assertIn("Bot: Goodbye! Have a great day.", output)
@@ -101,7 +101,7 @@ class TestRuleResponder(unittest.TestCase):
             patch("builtins.input", side_effect=EOFError),
             patch("sys.stdout", stdout),
         ):
-            run_chat(history_dir=tmpdir)
+            run_chat(history_dir=tmpdir, profile_path=None)
         self.assertIn("Chat Bot ready.", stdout.getvalue())
 
 

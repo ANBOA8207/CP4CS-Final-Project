@@ -103,7 +103,7 @@ class TestMoodReplies(unittest.TestCase):
             ),
             patch("sys.stdout", stdout),
         ):
-            run_chat(history_dir=tmpdir)
+            run_chat(history_dir=tmpdir, profile_path=None)
 
         lines = stdout.getvalue().splitlines()
         self.assertIn(

@@ -1,0 +1,2 @@
+user: bye
+bot: Goodbye, Angel! Have a great day.

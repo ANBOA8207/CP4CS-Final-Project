@@ -7,23 +7,54 @@
 """CLI entry point for the CS 212 Chat App."""
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 import re
 
 try:
-    from src.analyser import run_analyser
+    from src.analyser import load_stopwords, run_analyser
     from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from src.mood import MoodResponder
-    from src.responder import find_reply
-    from src.session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
+    from src.responder import RULES, find_reply
+    from src.session import (
+        DEFAULT_HISTORY_DIR,
+        ChatSession,
+        build_history_path,
+        extract_user_name,
+    )
     from src.spellcheck import SpellChecker, format_suggestions
+    from src.user_profile import (
+        DEFAULT_PROFILE_PATH,
+        UserProfile,
+        build_startup_lines,
+        compute_session_mood,
+        extract_startup_name,
+        load_profile,
+        normalize_name,
+        save_profile,
+    )
 except ModuleNotFoundError:
-    from analyser import run_analyser
+    from analyser import load_stopwords, run_analyser
     from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from mood import MoodResponder
-    from responder import find_reply
-    from session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
+    from responder import RULES, find_reply
+    from session import (
+        DEFAULT_HISTORY_DIR,
+        ChatSession,
+        build_history_path,
+        extract_user_name,
+    )
     from spellcheck import SpellChecker, format_suggestions
+    from user_profile import (
+        DEFAULT_PROFILE_PATH,
+        UserProfile,
+        build_startup_lines,
+        compute_session_mood,
+        extract_startup_name,
+        load_profile,
+        normalize_name,
+        save_profile,
+    )
 
 
 def is_exit_command(message: str) -> bool:
@@ -33,6 +64,42 @@ def is_exit_command(message: str) -> bool:
     return bool(
         re.fullmatch(r"(?:bye|goodbye)[!.]*", message.strip(), re.IGNORECASE)
     )
+
+
+def _matches_any_rule(message: str) -> bool:
+    """Return True if message matches any rule pattern or exit command."""
+    if is_exit_command(message):
+        return True
+    if not isinstance(message, str) or not message.strip():
+        return False
+    return any(re.search(pattern, message, re.IGNORECASE) for pattern in RULES)
+
+
+def _generate_turn_reply(
+    user_input: str,
+    awaiting_name: bool,
+    session: ChatSession,
+    stopwords: set[str],
+    fallback_fn: Callable[[str], str | None],
+) -> tuple[str, str | None]:
+    """Compute reply and optional newly captured startup name for one turn."""
+    if awaiting_name:
+        explicit = extract_user_name(user_input)
+        if explicit is not None:
+            name = normalize_name(explicit)
+            return f"Nice to meet you, {name}.", name
+
+        if not _matches_any_rule(user_input):
+            startup_name = extract_startup_name(user_input, stopwords=stopwords)
+            if startup_name is not None:
+                return f"Nice to meet you, {startup_name}.", startup_name
+
+    reply = find_reply(
+        user_input,
+        fallback_fn=fallback_fn,
+        user_name=session.user_name,
+    )
+    return reply, None
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -63,12 +130,22 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def run_chat(
     history_dir: Path | str = DEFAULT_HISTORY_DIR,
     model_type: str = DEFAULT_MODEL_TYPE,
+    profile_path: Path | str | None = DEFAULT_PROFILE_PATH,
 ) -> None:
     """Run the interactive terminal chat loop."""
     generator = MarkovGenerator.from_file(model_type=model_type)
     spell_checker = SpellChecker.from_file()
     mood_responder = MoodResponder()
     session = ChatSession()
+
+    profile = UserProfile()
+    stopwords: set[str] = set()
+    awaiting_name = False
+    if profile_path is not None:
+        profile = load_profile(profile_path)
+        stopwords = load_stopwords()
+        session.user_name = profile.user_name
+        awaiting_name = profile.user_name is None
 
     def fallback_reply(message: str) -> str:
         mood_reply = mood_responder.choose_reply(message)
@@ -80,6 +157,10 @@ def run_chat(
         f"trigram: {len(generator.trigram_map)} (active: {generator.model_type})"
     )
     print("Chat Bot ready. Type 'bye' or 'goodbye' to exit.")
+    if profile_path is not None:
+        for line in build_startup_lines(profile):
+            print(line)
+
     while True:
         try:
             user_input = input("You: ")
@@ -91,18 +172,35 @@ def run_chat(
         if suggestion_line:
             print(suggestion_line)
 
-        reply = find_reply(
+        reply, startup_name = _generate_turn_reply(
             user_input,
+            awaiting_name=awaiting_name,
+            session=session,
+            stopwords=stopwords,
             fallback_fn=fallback_reply,
-            user_name=session.user_name,
         )
+        awaiting_name = False
+
         session.add_turn("user", user_input)
         session.add_turn("bot", reply)
+        if startup_name is not None:
+            session.user_name = startup_name
+
+        if profile_path is not None and session.user_name:
+            normalized = normalize_name(session.user_name)
+            session.user_name = normalized
+            if normalized != profile.user_name:
+                profile.user_name = normalized
+                save_profile(profile, profile_path)
+
         print(f"Bot: {reply}")
 
         if is_exit_command(user_input):
             saved_path = session.save(build_history_path(history_dir))
             print(f"Session saved to {saved_path}")
+            if profile_path is not None:
+                profile.last_mood = compute_session_mood(session)
+                save_profile(profile, profile_path)
             break
 
 

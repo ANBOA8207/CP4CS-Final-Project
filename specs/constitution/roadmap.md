@@ -25,5 +25,6 @@ All features are built in order using spec-driven development (`requirements.md`
    - Let the user select a saved transcript from `history/` by filename or numbered menu, count words in `user` turns only (optionally excluding `data/stopwords.txt`), and display the top 10 most frequent words and counts.
 
 ## Phase 3: Extension
-8. **01-persistent-user-name** (`specs/extensions/01-persistent-user-name/` and `EXTENSIONS.md`)
-   - When the chat starts, immediately ask for the user's name (or greet a returning user by their saved name), store it persistently across separate sessions using the standard library, and use it in later replies within and across sessions.
+8. **01-persistent-user-name** (`specs/extensions/01-persistent-user-name/`, branch `persistent-user-name`, and `EXTENSIONS.md`)
+   - On startup, ask for the user's name if none is saved (accepting a bare name like `"Angel"`, `"I'm Angel"`, or `"my name is Ada"` while keeping rule priority intact and ignoring stopwords/mood words on bare inputs), or greet a returning user by name and mention the overall mood (`positive`, `negative`, or `neutral` via Feature 6 scoring) from their last session.
+   - Store both fields in `data/user_profile.json` using the Python standard library `json` module, recovering safely from missing or corrupt files without altering Features 1–7 behaviour.
