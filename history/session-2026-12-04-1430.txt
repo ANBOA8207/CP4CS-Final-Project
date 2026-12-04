@@ -1,0 +1,6 @@
+user: hello
+bot: Hello! How can I help you today?
+user: down the rabbit hole
+bot: immediate adoption of more energetic remedies speak english said the eaglet i don’t know one
+user: bye
+bot: Goodbye! Have a great day.

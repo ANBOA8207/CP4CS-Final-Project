@@ -6,15 +6,16 @@
 
 """CLI entry point for the CS 212 Chat App."""
 
+import argparse
 from pathlib import Path
 import re
 
 try:
-    from src.markov import MarkovGenerator
+    from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from src.responder import find_reply
     from src.session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
 except ModuleNotFoundError:
-    from markov import MarkovGenerator
+    from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from responder import find_reply
     from session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
 
@@ -28,10 +29,29 @@ def is_exit_command(message: str) -> bool:
     )
 
 
-def run_chat(history_dir: Path | str = DEFAULT_HISTORY_DIR) -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line options for the chat app."""
+    parser = argparse.ArgumentParser(description="CS 212 Chat App")
+    parser.add_argument(
+        "--model",
+        choices=VALID_MODEL_TYPES,
+        default=DEFAULT_MODEL_TYPE,
+        help="Markov model order to use when no rule matches.",
+    )
+    return parser.parse_args(argv)
+
+
+def run_chat(
+    history_dir: Path | str = DEFAULT_HISTORY_DIR,
+    model_type: str = DEFAULT_MODEL_TYPE,
+) -> None:
     """Run the interactive terminal chat loop."""
-    generator = MarkovGenerator.from_file()
+    generator = MarkovGenerator.from_file(model_type=model_type)
     session = ChatSession()
+    print(
+        f"Model keys - bigram: {len(generator.successor_map)}, "
+        f"trigram: {len(generator.trigram_map)} (active: {generator.model_type})"
+    )
     print("Chat Bot ready. Type 'bye' or 'goodbye' to exit.")
     while True:
         try:
@@ -56,4 +76,5 @@ def run_chat(history_dir: Path | str = DEFAULT_HISTORY_DIR) -> None:
 
 
 if __name__ == "__main__":
-    run_chat()
+    cli_args = parse_args()
+    run_chat(model_type=cli_args.model)

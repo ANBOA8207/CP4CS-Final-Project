@@ -55,7 +55,7 @@ class TestMarkovGenerator(unittest.TestCase):
             "alice was very tired and she ran away quickly now "
             "the white rabbit hopped past the garden gate today"
         )
-        generator = MarkovGenerator(corpus)
+        generator = MarkovGenerator(corpus, model_type="bigram")
         reply = generator.generate_reply("alice was happy", seed=7)
 
         self.assertIsNotNone(reply)

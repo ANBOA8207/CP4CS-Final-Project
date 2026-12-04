@@ -1,0 +1,6 @@
+user: down the rabbit hole
+bot: was impossible to say whether the blows hurt it or not oh please mind what
+user: tell me a story
+bot: play with and oh ever so many lessons to learn no i’ve made up my
+user: bye
+bot: Goodbye! Have a great day.
