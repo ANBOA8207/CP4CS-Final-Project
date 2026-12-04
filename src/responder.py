@@ -1,5 +1,6 @@
 """Rule-based responder for Feature 1."""
 
+from collections.abc import Callable
 import re
 
 EMPTY_REPLY = "Say something and I will reply."
@@ -31,8 +32,11 @@ RULES: dict[str, str] = {
 
 
 # STUDENT WRITES: function that finds the reply for a message
-def find_reply(message: str) -> str:
-    """Return the first matching rule reply for message, or a safe fallback."""
+def find_reply(
+    message: str,
+    fallback_fn: Callable[[str], str | None] | None = None,
+) -> str:
+    """Return the first matching rule reply for message, or a fallback."""
     if not isinstance(message, str) or not message.strip():
         return EMPTY_REPLY
 
@@ -42,5 +46,10 @@ def find_reply(message: str) -> str:
             if match.groups():
                 return template.format(*match.groups())
             return template
+
+    if fallback_fn is not None:
+        fallback_reply = fallback_fn(message)
+        if fallback_reply:
+            return fallback_reply
 
     return FALLBACK_REPLY

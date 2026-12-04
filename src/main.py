@@ -9,8 +9,10 @@
 import re
 
 try:
+    from src.markov import MarkovGenerator
     from src.responder import find_reply
 except ModuleNotFoundError:
+    from markov import MarkovGenerator
     from responder import find_reply
 
 
@@ -25,6 +27,7 @@ def is_exit_command(message: str) -> bool:
 
 def run_chat() -> None:
     """Run the interactive terminal chat loop."""
+    generator = MarkovGenerator.from_file()
     print("Chat Bot ready. Type 'bye' or 'goodbye' to exit.")
     while True:
         try:
@@ -33,7 +36,7 @@ def run_chat() -> None:
             print()
             break
 
-        reply = find_reply(user_input)
+        reply = find_reply(user_input, fallback_fn=generator.generate_reply)
         print(f"Bot: {reply}")
 
         if is_exit_command(user_input):
