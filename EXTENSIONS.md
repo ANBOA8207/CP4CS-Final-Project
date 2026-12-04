@@ -16,7 +16,7 @@ Added automated `unittest` cases in `tests/test_persistent_user_name.py` using `
 - Automated suite at completion: **81/81** tests passed (`7/7` in `tests/test_persistent_user_name.py`).
 
 ### What I learned
-To be written by the student
+I learned how to make a program remember things between runs by saving a small JSON file. The hard part was loading it safely because if the file is missing or damaged, the program must not crash, so load_profile() catches the errors and starts with an empty profile. I also learned that a word like "ok" should not be saved as a name, so I check each possible name against the stopwords and mood words first. I had to call my file user_profile.py because Python already has a module called profile.
 
 ### What would break or needs work
 - **Corrupt or hand-edited files:** Invalid JSON syntax, non-dictionary roots (e.g. `[]`), or invalid types/mood values can break naive loaders; `load_profile()` catches `(OSError, UnicodeDecodeError, json.JSONDecodeError)` and validates `user_name` and `last_mood`, falling back to `None`.
@@ -42,7 +42,7 @@ Added automated `unittest` cases in `tests/test_colours_and_commands.py` using `
 - **0** ANSI escape codes (`ANSI escape count: 0`) in captured non-TTY / piped output, with **88/88** tests passing (`7/7` in `tests/test_colours_and_commands.py`).
 
 ### What I learned
-To be written by the student
+I learned that colours in the terminal are just special ANSI codes added to the text. They must be switched off when the output is not a real terminal (isatty) or when NO_COLOR is set otherwise tests and saved files fill up with strange characters. I also learned that slash commands like /help must be checked before the rules and must match the whole message; so a sentence like "I want tea/coffee" is still treated as normal chat.
 
 ### What would break or needs work
 - **Terminals without ANSI colour support:** Very old terminals or Windows `cmd.exe` without virtual-terminal processing may display raw `[36m` characters even when `isatty()` is `True`; setting `NO_COLOR=1` forces plain text.
@@ -67,7 +67,7 @@ Added automated `unittest` cases in `tests/test_ghana_flavour.py` covering all T
 - **0** false spelling suggestions (`Spelling suggestions count: 0` in the verification script), with **97/97** unit tests passing (`9/9` in `tests/test_ghana_flavour.py`).
 
 ### What I learned
-To be written by the student
+I learned that the order of rules matters. "Akpe kaka" has to come before "Akpe", or the shorter pattern would catch it first. I also learned to match both the special letters (ɛ and ɔ) and the plain keyboard letters (e and o), because many people type without the special ones. I added the Ghanaian words to the spell checker so they are not marked as mistakes and this extension mattered to me because it brought my own Ewe and Twi into the project.
 
 ### What would break or needs work
 - **Unlisted spelling variants or missing diacritics:** Alternate regional spellings not listed in `GHANA_RULES` or `GHANA_WORDS` will fall through to Markov/mood replies or trigger a spelling suggestion.
