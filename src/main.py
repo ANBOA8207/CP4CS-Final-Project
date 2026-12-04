@@ -12,11 +12,13 @@ import re
 
 try:
     from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
+    from src.mood import MoodResponder
     from src.responder import find_reply
     from src.session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
     from src.spellcheck import SpellChecker, format_suggestions
 except ModuleNotFoundError:
     from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
+    from mood import MoodResponder
     from responder import find_reply
     from session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
     from spellcheck import SpellChecker, format_suggestions
@@ -50,7 +52,14 @@ def run_chat(
     """Run the interactive terminal chat loop."""
     generator = MarkovGenerator.from_file(model_type=model_type)
     spell_checker = SpellChecker.from_file()
+    mood_responder = MoodResponder()
     session = ChatSession()
+
+    def fallback_reply(message: str) -> str:
+        mood_reply = mood_responder.choose_reply(message)
+        markov_reply = generator.generate_reply(message)
+        return f"{mood_reply} {markov_reply}" if markov_reply else mood_reply
+
     print(
         f"Model keys - bigram: {len(generator.successor_map)}, "
         f"trigram: {len(generator.trigram_map)} (active: {generator.model_type})"
@@ -69,7 +78,7 @@ def run_chat(
 
         reply = find_reply(
             user_input,
-            fallback_fn=generator.generate_reply,
+            fallback_fn=fallback_reply,
             user_name=session.user_name,
         )
         session.add_turn("user", user_input)

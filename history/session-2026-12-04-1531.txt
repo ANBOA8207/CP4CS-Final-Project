@@ -1,0 +1,10 @@
+user: I feel happy and excited!
+bot: Awesome to hear that—you sound upbeat today! came trotting along in a great hurry muttering to himself as he came oh the
+user: I feel sad and worried
+bot: I'm sorry things feel heavy right now. Take a breath and go one step at a time. queer noises would change she knew to the confused clamour of the busy farm-yard—while the
+user: I feel happy and sad today
+bot: Got it. Feel free to keep chatting or ask me anything. close by it and very nearly carried it off if everybody minded their own business
+user: hello
+bot: Hello! How can I help you today?
+user: bye
+bot: Goodbye! Have a great day.
