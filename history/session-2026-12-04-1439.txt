@@ -1,0 +1,8 @@
+user: wondrland rabitt
+bot: the fun said alice why not said the mock turtle but if you’ve seen them
+user: hello
+bot: Hello! How can I help you today?
+user: helloo
+bot: she tucked her arm affectionately into alice’s and they walked off together alice was very
+user: bye
+bot: Goodbye! Have a great day.

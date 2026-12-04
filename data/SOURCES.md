@@ -9,3 +9,12 @@
 - **Plain Text URL:** https://www.gutenberg.org/files/11/11-0.txt
 - **Local File:** `data/alice.txt`
 - **Notes:** Plain-text UTF-8 edition (fetched from Project Gutenberg XMission mirror `https://mirrors.xmission.com/gutenberg/1/11/11-0.txt`) with the Project Gutenberg start/end markers removed so only the story text is used for training.
+
+## English Word List (Feature 5)
+- **Title:** English Words (`words_alpha.txt`)
+- **Maintainer / Repository:** dwyl/english-words (derived from public word datasets)
+- **License:** The Unlicense (Public Domain Dedication)
+- **Repository URL:** https://github.com/dwyl/english-words
+- **Raw Text URL:** https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt
+- **Local File:** `data/words.txt`
+- **Notes:** Lowercase alphabetic English word list, one word per line, used for set-based spell checking.

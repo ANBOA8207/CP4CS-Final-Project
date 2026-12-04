@@ -1,0 +1,6 @@
+user: hello
+bot: Hello! How can I help you today?
+user: I saw a rabitt
+bot: railway she said to herself now what am i to do said alice aloud addressing
+user: bye
+bot: Goodbye! Have a great day.

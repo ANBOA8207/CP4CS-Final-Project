@@ -14,10 +14,12 @@ try:
     from src.markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from src.responder import find_reply
     from src.session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
+    from src.spellcheck import SpellChecker, format_suggestions
 except ModuleNotFoundError:
     from markov import DEFAULT_MODEL_TYPE, VALID_MODEL_TYPES, MarkovGenerator
     from responder import find_reply
     from session import DEFAULT_HISTORY_DIR, ChatSession, build_history_path
+    from spellcheck import SpellChecker, format_suggestions
 
 
 def is_exit_command(message: str) -> bool:
@@ -47,6 +49,7 @@ def run_chat(
 ) -> None:
     """Run the interactive terminal chat loop."""
     generator = MarkovGenerator.from_file(model_type=model_type)
+    spell_checker = SpellChecker.from_file()
     session = ChatSession()
     print(
         f"Model keys - bigram: {len(generator.successor_map)}, "
@@ -59,6 +62,10 @@ def run_chat(
         except (EOFError, KeyboardInterrupt):
             print()
             break
+
+        suggestion_line = format_suggestions(spell_checker.check_message(user_input))
+        if suggestion_line:
+            print(suggestion_line)
 
         reply = find_reply(
             user_input,
