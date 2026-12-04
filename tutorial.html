@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS 212 Chat App — Interactive Tutorial</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --ok-bg: #f0fdf4;
+      --ok-border: #16a34a;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    nav.sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    nav.sidebar h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+    }
+
+    nav.sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav.sidebar li { margin: 0.25rem 0; }
+    nav.sidebar li.sub { padding-left: 0.85rem; font-size: 0.9rem; }
+
+    nav.sidebar a {
+      display: block;
+      padding: 0.28rem 0.45rem;
+      border-radius: 5px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    nav.sidebar a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      max-width: 900px;
+      padding: 2rem 2.25rem 4rem;
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    header.hero h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 { margin-top: 0; font-size: 1.35rem; color: var(--ink); }
+    h3 { margin-top: 1.25rem; font-size: 1.08rem; color: var(--accent); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    .formula {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 0.7rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 0.9rem 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+    }
+
+    .example-box {
+      background: var(--ok-bg);
+      border-left: 4px solid var(--ok-border);
+      padding: 0.75rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 0.9rem 0;
+    }
+
+    .code-card {
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .code-path {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      padding: 0.35rem 0.8rem;
+      font-weight: 600;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.9rem 1rem;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+    }
+
+    pre code { background: none; padding: 0; }
+
+    .walkthrough { padding-left: 1.25rem; }
+    .walkthrough li { margin: 0.35rem 0; }
+
+    .widget {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      margin: 1rem 0;
+    }
+
+    .widget-note {
+      font-size: 0.82rem;
+      color: #92400e;
+      margin: 0 0 0.65rem;
+      font-style: italic;
+    }
+
+    .widget-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .widget input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #334155; }
+
+    .widget-out {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+    }
+
+    .qa-block {
+      margin-top: 1.25rem;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.9rem;
+    }
+
+    .qa-item { margin-bottom: 0.85rem; }
+    .qa-item p { margin: 0.25rem 0 0.4rem; }
+
+    .answer {
+      display: none;
+      margin-top: 0.45rem;
+      padding: 0.6rem 0.85rem;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .answer.open { display: block; }
+
+    .term {
+      border-bottom: 1px dotted var(--accent);
+      color: var(--accent);
+      cursor: help;
+      position: relative;
+      font-weight: 500;
+    }
+
+    .term:hover::after,
+    .term:focus::after {
+      content: attr(data-def);
+      position: absolute;
+      left: 0;
+      bottom: 125%;
+      width: 260px;
+      background: var(--code-bg);
+      color: #ffffff;
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 400;
+      line-height: 1.4;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+    }
+
+    th { background: #f1f5f9; }
+
+    @media (max-width: 860px) {
+      .layout { flex-direction: column; }
+      nav.sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      main { padding: 1.25rem 1rem 3rem; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body { background: #ffffff; font-size: 10.5pt; }
+      nav.sidebar,
+      .widget,
+      .toggle-btn,
+      button { display: none !important; }
+      .layout { display: block; }
+      main { max-width: 100%; padding: 0; margin: 0; }
+      section.card, header.hero {
+        border: 1px solid #cbd5e1;
+        margin-bottom: 10pt;
+        padding: 10pt 12pt;
+      }
+      .answer { display: block !important; }
+      pre, .code-card, .qa-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      pre { white-space: pre-wrap; word-break: break-word; font-size: 8.5pt; color: #0f172a !important; background: #f1f5f9 !important; }
+      pre code { color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar" aria-label="Table of contents">
+      <h2>Tutorial Contents</h2>
+      <ul>
+        <li><a href="#read">1. How to Read This Tutorial</a></li>
+        <li><a href="#approach">2. Problem &amp; Approach</a></li>
+        <li><a href="#s3-1">3.1 Ordered Regex Rules</a></li>
+        <li class="sub"><a href="#s3-2">3.2 Classes &amp; Objects</a></li>
+        <li class="sub"><a href="#s3-3">3.3 Bigram &amp; Trigram Markov</a></li>
+        <li class="sub"><a href="#s3-4">3.4 File I/O &amp; History Analyser</a></li>
+        <li class="sub"><a href="#s3-5">3.5 Sets &amp; Spell Checking</a></li>
+        <li class="sub"><a href="#s3-6">3.6 Mood Scoring &amp; Pools</a></li>
+        <li class="sub"><a href="#s3-7">3.7 Ext 1: Persistent Name &amp; Mood</a></li>
+        <li class="sub"><a href="#s3-8">3.8 Ext 2: Colours &amp; Commands</a></li>
+        <li class="sub"><a href="#s3-9">3.9 Ext 3: Ghana Flavour</a></li>
+        <li><a href="#departures">4. Where Code Departs from Theory</a></li>
+        <li><a href="#verify">5. How to Verify It</a></li>
+        <li><a href="#glossary">6. Glossary</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <header class="hero">
+        <h1>CS 212 Chat App — Interactive Tutorial</h1>
+        <p>Spec-driven Python chat app (Features 1–7 and Extensions 1–3) built by Angel Brakoh Ofori-Atta using only the Python standard library.</p>
+      </header>
+
+      <!-- 1. How to read -->
+      <section class="card" id="read">
+        <h2>1. How to Read This Tutorial</h2>
+        <p>This tutorial is organised by concept rather than by file. Each concept section explains the idea, shows the exact code from <code>src/</code>, walks through it line by line, and ends with two check questions (one asks what the code does when an input changes). The answers are hidden behind <strong>Show answer</strong> on screen and are shown in the printed PDF.</p>
+        <p>In the HTML version, sections 3.1 and 3.3 include interactive JavaScript widgets (hidden in this PDF); each is labelled as an illustration, and the project's Python code is the source of truth. Highlighted <span class="term" tabindex="0" data-def="Technical terms show a definition on hover or tap and are collected in Section 6.">technical terms</span> show a definition on hover or tap in the HTML version, and every term is collected in the glossary in Section 6.</p>
+      </section>
+
+      <!-- 2. Problem & Approach -->
+      <section class="card" id="approach">
+        <h2>2. The Problem and the Approach</h2>
+        <p>A chat bot needs predictable answers for known prompts (greetings, names, farewells) while still replying coherently to unexpected topics. Checking a <span class="term" tabindex="0" data-def="A pattern-matching language for finding text structures such as words, groups, or boundaries.">regular expression</span> rule table first guarantees exact replies are never replaced by random text. When no rule matches, a <span class="term" tabindex="0" data-def="A probabilistic model where the next word depends only on the previous k words (2 for bigram, 3 for trigram).">Markov chain</span> trained on Lewis Carroll's public-domain <em>Alice's Adventures in Wonderland</em> (<code>data/alice.txt</code>) generates a reply paired with a mood-toned opening.</p>
+        <p><strong>Brief overview of <code>src/main.py</code> plumbing:</strong> <code>parse_args()</code> selects <code>--model bigram|trigram</code> or <code>--analyse</code>. Inside <code>run_chat()</code>, each turn runs in a fixed pipeline: (1) check standalone slash commands (<code>parse_slash_command</code>), (2) print spelling suggestions (<code>SpellChecker.check_message</code>), (3) compute the reply via <code>_generate_turn_reply()</code> / <code>find_reply()</code> (checking startup name capture, <code>RULES</code>, <code>GHANA_RULES</code>, then mood + Markov fallback), (4) record <code>("user", ...)</code> and <code>("bot", ...)</code> in <code>ChatSession</code>, and (5) on <code>bye</code> or <code>goodbye</code>, save the transcript to <code>history/</code> and save <code>last_mood</code> to <code>data/user_profile.json</code>.</p>
+      </section>
+
+      <!-- 3.1 Ordered Regex Rules -->
+      <section class="card" id="s3-1">
+        <h2>3.1 Ordered Regex Rule Matching <span class="badge">STUDENT WRITES</span></h2>
+        <p>In plain terms, <code>RULES</code> is an ordered list of pattern-to-template pairs. When a message arrives, <code>find_reply()</code> checks each pattern from top to bottom using <code>re.IGNORECASE</code> and stops on the <strong>first</strong> match. Because Python dictionaries preserve insertion order, putting specific patterns (like <code>my name is ...</code>) before broad patterns (like <code>hello</code>) controls which rule wins when two patterns match the same message.</p>
+        <div class="formula">Rule priority: empty check &rarr; RULES (top-to-bottom first match) &rarr; GHANA_RULES &rarr; fallback_fn &rarr; FALLBACK_REPLY</div>
+        <div class="example-box">
+          <strong>Worked example:</strong> Input <code>"Hello, my name is Ada"</code> matches both rule 1 (<code>r"\bmy name is ([A-Za-z][A-Za-z'-]*)"</code>) and rule 9 (<code>r"\b(hello|hi|hey)\b"</code>). Because rule 1 appears earlier in <code>RULES</code>, <code>find_reply()</code> captures <code>"Ada"</code> in <code>match.groups()</code> and returns <code>"Nice to meet you, Ada."</code> immediately without reaching the greeting rule.
+        </div>
+
+        <div class="code-card">
+          <div class="code-path">src/responder.py (lines 49–77)</div>
+          <pre><code># STUDENT WRITES: function that finds the reply for a message
+def find_reply(
+    message: str,
+    fallback_fn: Callable[[str], str | None] | None = None,
+    user_name: str | None = None,
+) -> str:
+    """Return the first matching rule reply for message, or a fallback."""
+    if not isinstance(message, str) or not message.strip():
+        return EMPTY_REPLY
+
+    for pattern, template in RULES.items():
+        match = re.search(pattern, message, re.IGNORECASE)
+        if match:
+            if user_name and template in PERSONALIZED_REPLIES:
+                return PERSONALIZED_REPLIES[template].format(name=user_name)
+            if match.groups():
+                return template.format(*match.groups())
+            return template
+
+    ghana_reply = find_ghana_reply(message)
+    if ghana_reply is not None:
+        return ghana_reply
+
+    if fallback_fn is not None:
+        fallback_reply = fallback_fn(message)
+        if fallback_reply:
+            return fallback_reply
+
+    return FALLBACK_REPLY</code></pre>
+        </div>
+
+        <ol class="walkthrough">
+          <li>Lines 56–57 guard against non-strings or blank input, returning <code>EMPTY_REPLY</code> (<code>"Say something and I will reply."</code>).</li>
+          <li>Lines 59–60 iterate over <code>RULES.items()</code> in insertion order and test each regex with <code>re.search(..., re.IGNORECASE)</code>.</li>
+          <li>Lines 62–63 swap in a personalized template from <code>PERSONALIZED_REPLIES</code> if <code>user_name</code> is already known (e.g., <code>"Hello, Angel! How can I help you today?"</code>).</li>
+          <li>Lines 64–66 fill captured groups like <code>{0}</code> when present (e.g., <code>"Ada"</code>), or return the template directly.</li>
+          <li>Lines 68–77 check <code>find_ghana_reply(message)</code>, then <code>fallback_fn(message)</code>, and finally <code>FALLBACK_REPLY</code>.</li>
+        </ol>
+
+        <div class="widget">
+          <p class="widget-note">This widget re-implements the rule in JavaScript to illustrate it. The project's code is the source of truth.</p>
+          <div class="widget-controls">
+            <input type="text" id="ruleInput" value="Hello, my name is Ada" aria-label="Test message for rule matcher">
+            <button type="button" onclick="testRuleOrder()">Test Rule Order</button>
+          </div>
+          <div class="widget-out" id="ruleOut"></div>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> If you moved the greeting rule <code>r"\b(hello|hi|hey)\b"</code> above the name-capture rule in <code>RULES</code>, what would <code>find_reply("Hello, my name is Ada")</code> return?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">It would return <code>"Hello! How can I help you today?"</code> because <code>find_reply()</code> returns on the first matching pattern in dictionary order and never reaches the name-capture rule.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> Why does <code>find_reply()</code> accept an optional <code>fallback_fn</code> instead of always returning <code>FALLBACK_REPLY</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">It keeps Feature 1's 1-argument calls returning <code>FALLBACK_REPLY</code> (so Feature 1 tests stay unchanged) while letting <code>src/main.py</code> plug in mood + Markov fallback when no rule matches.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.2 Classes and Objects -->
+      <section class="card" id="s3-2">
+        <h2>3.2 Classes and Objects</h2>
+        <p>A <span class="term" tabindex="0" data-def="A blueprint bundling data (attributes) and functions that operate on that data (methods).">class</span> bundles related state (attributes initialized in <code>__init__</code>) and behaviour (methods) into one object. This project uses four core classes: <code>ChatSession</code> (<code>src/session.py</code>), <code>SpellChecker</code> (<code>src/spellcheck.py</code>), <code>MoodResponder</code> (<code>src/mood.py</code>), and the <code>@dataclass</code> <code>UserProfile</code> (<code>src/user_profile.py</code>).</p>
+        <table>
+          <thead>
+            <tr><th>Class / File</th><th>Attributes</th><th>Key Methods</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ChatSession</code> (<code>src/session.py</code>)</td><td><code>turns</code>, <code>user_name</code></td><td><code>add_turn()</code>, <code>save()</code>, <code>load()</code></td></tr>
+            <tr><td><code>SpellChecker</code> (<code>src/spellcheck.py</code>)</td><td><code>known_words</code>, <code>_words_by_length</code></td><td><code>from_file()</code>, <code>suggest_word()</code>, <code>check_message()</code></td></tr>
+            <tr><td><code>MoodResponder</code> (<code>src/mood.py</code>)</td><td><code>positive_words</code>, <code>negative_words</code>, <code>reply_pools</code>, <code>_rng</code></td><td><code>score_message()</code>, <code>get_tone()</code>, <code>choose_reply()</code></td></tr>
+            <tr><td><code>UserProfile</code> (<code>src/user_profile.py</code>)</td><td><code>user_name</code>, <code>last_mood</code></td><td>Auto-generated <code>__init__</code> &amp; <code>__repr__</code> via <code>@dataclass</code></td></tr>
+          </tbody>
+        </table>
+
+        <div class="code-card">
+          <div class="code-path">src/mood.py (lines 108–135)</div>
+          <pre><code>class MoodResponder:
+    """Selects a tone-matched reply from mood pools based on message score."""
+
+    def __init__(
+        self,
+        positive_words: Mapping[str, int] = POSITIVE_WORDS,
+        negative_words: Mapping[str, int] = NEGATIVE_WORDS,
+        reply_pools: Mapping[str, list[str]] = MOOD_REPLIES,
+        seed: int | None = None,
+    ) -> None:
+        self.positive_words = positive_words
+        self.negative_words = negative_words
+        self.reply_pools = reply_pools
+        self._rng = random.Random(seed)
+
+    def score_message(self, message: str) -> int:
+        """Compute the net mood score for message."""
+        return score_mood(message, self.positive_words, self.negative_words)
+
+    def get_tone(self, message: str) -> str:
+        """Return 'positive', 'negative', or 'neutral' for message."""
+        return classify_mood(self.score_message(message))
+
+    def choose_reply(self, message: str, seed: int | None = None) -> str:
+        """Pick a reply from the tone pool matching message's mood score."""
+        tone = self.get_tone(message)
+        rng = random.Random(seed) if seed is not None else self._rng
+        return rng.choice(self.reply_pools[tone])</code></pre>
+        </div>
+
+        <ol class="walkthrough">
+          <li><code>__init__</code> runs when <code>MoodResponder()</code> is constructed, binding the word dictionaries, reply pools, and a dedicated <code>random.Random(seed)</code> instance onto <code>self</code>.</li>
+          <li><code>score_message()</code>, <code>get_tone()</code>, and <code>choose_reply()</code> read <code>self</code> attributes cleanly without relying on global mutable state.</li>
+        </ol>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> If you create two <code>ChatSession()</code> objects, <code>s1</code> and <code>s2</code>, and call <code>s1.add_turn("user", "my name is Ada")</code>, what are <code>s2.turns</code> and <code>s2.user_name</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>s2.turns</code> is still <code>[]</code> and <code>s2.user_name</code> is still <code>None</code>, because <code>self.turns</code> and <code>self.user_name</code> are created inside <code>__init__</code> as separate per-instance attributes.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> Why does <code>UserProfile</code> use <code>@dataclass</code> instead of a plain dictionary?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>@dataclass</code> automatically generates <code>__init__</code>, <code>__repr__</code>, and equality checks (<code>==</code>) while giving fixed attribute names (<code>profile.user_name</code>, <code>profile.last_mood</code>) instead of error-prone string keys.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.3 Markov Chains -->
+      <section class="card" id="s3-3">
+        <h2>3.3 Bigram &amp; Trigram Markov Chains <span class="badge">STUDENT WRITES</span></h2>
+        <p>A Markov generator learns which words follow each short sequence of <em>n</em> words in a training text. In <code>src/markov.py</code>, <code>build_successor_map()</code> maps 2-word <span class="term" tabindex="0" data-def="An ordered, immutable sequence of values in Python; unlike lists, tuples are hashable so they can be dictionary keys.">tuple</span> keys (bigrams) to lists of following words, and <code>build_trigram_map()</code> maps 3-word tuple keys (trigrams). Keys <strong>must</strong> be tuples (immutable and hashable), not lists. Keeping duplicates in each successor list means a word that followed a key twice is twice as likely to be picked by <code>rng.choice()</code>.</p>
+        <div class="formula">P(next = w | key) = count(key + w) / len(successor_map[key])</div>
+        <div class="example-box">
+          <strong>Real corpus measurements (<code>data/alice.txt</code>):</strong> <strong>26,465</strong> cleaned words &rarr; <strong>14,735</strong> bigram keys and <strong>22,936</strong> trigram keys. Because 3-word keys are more specific, trigram mode stores more unique keys (more memory) with shorter successor lists (stronger local grammar). On <code>"a b c d e c d"</code>, after reaching <code>("e", "c", "d")</code> (zero trigram successors), <code>generate_reply()</code> falls back to bigram <code>("c", "d") &rarr; "e"</code> for that step, then resumes trigram lookup.
+        </div>
+
+        <div class="code-card">
+          <div class="code-path">src/markov.py (lines 27–48)</div>
+          <pre><code># STUDENT WRITES: word counting
+def count_words(words: list[str]) -> dict[str, int]:
+    """Count how many times each word appears in words."""
+    counts: dict[str, int] = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+
+# STUDENT WRITES: successor map construction
+def build_successor_map(words: list[str]) -> dict[tuple[str, str], list[str]]:
+    """Map each 2-word bigram tuple to the list of words that follow it."""
+    successors: dict[tuple[str, str], list[str]] = {}
+    if len(words) < 3:
+        return successors
+
+    for i in range(len(words) - 2):
+        key = (words[i], words[i + 1])
+        next_word = words[i + 2]
+        successors.setdefault(key, []).append(next_word)
+
+    return successors</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-path">src/markov.py (lines 163–176)</div>
+          <pre><code>        result = list(start)[:word_count]
+        while len(result) < word_count:
+            choices: list[str] | None = None
+            if active_model == "trigram" and len(result) >= 3:
+                trigram_key = (result[-3], result[-2], result[-1])
+                choices = self.trigram_map.get(trigram_key)
+            if not choices:
+                bigram_key = (result[-2], result[-1])
+                choices = self.successor_map.get(bigram_key)
+            if not choices:
+                break
+            result.append(rng.choice(choices))
+
+        return " ".join(result)</code></pre>
+        </div>
+
+        <ol class="walkthrough">
+          <li><code>count_words()</code> tallies word frequencies using <code>counts.get(word, 0) + 1</code>.</li>
+          <li><code>build_successor_map()</code> slides a 3-word window across <code>words</code>, mapping <code>(words[i], words[i + 1])</code> to a list containing every <code>words[i + 2]</code>.</li>
+          <li>In <code>generate_reply()</code>, trigram mode first checks <code>self.trigram_map.get((result[-3], result[-2], result[-1]))</code>; only when that returns <code>None</code>/empty does it fall back to <code>self.successor_map.get((result[-2], result[-1]))</code>, stopping early only if neither has successors.</li>
+        </ol>
+
+        <div class="widget">
+          <p class="widget-note">This widget re-implements the rule in JavaScript to illustrate it. The project's code is the source of truth.</p>
+          <div class="widget-controls">
+            <button type="button" onclick="stepMarkov()">Next Step</button>
+            <button type="button" class="secondary" onclick="resetMarkov()">Reset</button>
+          </div>
+          <div class="widget-out" id="markovOut"></div>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> On corpus <code>"a b c d e c d"</code> in trigram mode with input <code>"a b c"</code> and <code>word_count=9</code>, what is the 8th word generated, and why?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>"e"</code> (producing <code>"a b c d e c d e c"</code>). At 7 words, the final trigram <code>("e", "c", "d")</code> has zero trigram successors, so <code>generate_reply()</code> falls back to bigram <code>("c", "d") &rarr; "e"</code> for step 8, then resumes trigram <code>("c", "d", "e") &rarr; "c"</code> for step 9.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> Why did typing <code>"down the rabbit hole"</code> in trigram mode start from a random trigram in <code>data/alice.txt</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>data/alice.txt</code> spells it with a hyphen (<code>"rabbit-hole"</code>), so <code>clean_words()</code> produces <code>["down", "the", "rabbit-hole"]</code>, which does not match <code>("down", "the", "rabbit")</code> or <code>("the", "rabbit", "hole")</code>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.4 File I/O & History Analyser -->
+      <section class="card" id="s3-4">
+        <h2>3.4 File I/O, Transcripts &amp; History Analysis <span class="badge">STUDENT WRITES</span></h2>
+        <p><code>ChatSession.save()</code> writes one turn per line as <code>speaker: text</code>, and <code>ChatSession.load()</code> reads lines back using <code>split(": ", 1)</code> (preserving colons inside messages like <code>"time is 10:30"</code>). In <code>src/analyser.py</code>, <code>count_user_words()</code> counts only turns where <code>speaker == "user"</code>, optionally skips stopwords from <code>data/stopwords.txt</code> (1,298 words), and <code>top_words()</code> ranks up to 10 words using <code>(-count, word)</code> for deterministic alphabetical tie-breaking.</p>
+        <div class="example-box">
+          <strong>Worked example:</strong> On <code>user: apple rabbit</code> + <code>bot: Hello! How can I help you today?</code> + <code>user: the rabbit jumped and the rabbit carrot</code>, ignoring <code>data/stopwords.txt</code> (which removes <code>the</code> and <code>and</code>) yields <code>1. rabbit: 3</code>, followed by alphabetical ties <code>2. apple: 1</code>, <code>3. carrot: 1</code>, <code>4. jumped: 1</code>. Bot turns are never counted.
+        </div>
+
+        <div class="code-card">
+          <div class="code-path">src/session.py (lines 56–85)</div>
+          <pre><code>    # STUDENT WRITES: save transcript to file
+    def save(self, path: Path | str) -> Path:
+        """Write the transcript to path as '&lt;speaker&gt;: &lt;text&gt;' lines."""
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("w", encoding="utf-8") as handle:
+            for speaker, text in self.turns:
+                handle.write(f"{speaker}: {text}\n")
+        return target
+
+    # STUDENT WRITES: load transcript from file
+    def load(self, path: Path | str) -> "ChatSession":
+        """Read a saved transcript file into this session, replacing prior turns."""
+        source = Path(path)
+        with source.open("r", encoding="utf-8") as handle:
+            raw_lines = handle.readlines()
+
+        self.turns = []
+        self.user_name = None
+        for raw_line in raw_lines:
+            line = raw_line.rstrip("\r\n")
+            if not line.strip():
+                continue
+            if ": " not in line:
+                continue
+            speaker, text = line.split(": ", 1)
+            if speaker in VALID_SPEAKERS:
+                self.add_turn(speaker, text)
+
+        return self</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-path">src/analyser.py (lines 73–97)</div>
+          <pre><code>def count_user_words(
+    session: ChatSession,
+    stopwords: set[str] | None = None,
+) -> Counter[str]:
+    """Count cleaned words across user turns only, optionally filtering stopwords."""
+    counts: Counter[str] = Counter()
+    ignored = stopwords if stopwords is not None else set()
+    for speaker, text in session.turns:
+        if speaker != "user":
+            continue
+        for word in clean_words(text):
+            if word not in ignored:
+                counts[word] += 1
+    return counts
+
+
+def top_words(
+    counts: Counter[str],
+    limit: int = TOP_WORD_LIMIT,
+) -> list[tuple[str, int]]:
+    """Return up to limit (word, count) pairs sorted by count desc, word asc."""
+    if limit <= 0:
+        return []
+    ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    return ordered[:limit]</code></pre>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> If a saved transcript contains the line <code>user: meeting at 10:30: bring notes</code>, what does <code>line.split(": ", 1)</code> produce?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>speaker = "user"</code> and <code>text = "meeting at 10:30: bring notes"</code>. Passing maxsplit <code>1</code> splits only at the first <code>": "</code> so colons inside the message stay intact.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> What made Feature 7 easy with Feature 3's file format, and what would you change in Feature 3 to make it cleaner?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">One turn per line (<code>speaker: text</code>) makes filtering <code>speaker == "user"</code> trivial, but plain lines cannot preserve newlines or metadata. Using JSON Lines (<code>.jsonl</code>) in Feature 3 would preserve newlines, timestamps, and structured fields cleanly.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.5 Sets & Spell Checking -->
+      <section class="card" id="s3-5">
+        <h2>3.5 Sets, Hash Lookup &amp; String Similarity <span class="badge">STUDENT WRITES</span></h2>
+        <p><code>load_word_list()</code> loads <code>370,105</code> words from <code>data/words.txt</code> into a Python <span class="term" tabindex="0" data-def="An unordered collection of unique hashable items supporting O(1) average-time membership tests.">set</span>. Because a <code>set</code> uses a hash table, <code>is_known_word()</code> checks membership in ~1 comparison on average, whereas scanning a 100,000-word <code>list</code> takes 100,000 comparisons for a missing word. For unknown words, <code>SpellChecker</code> builds a length index (<code>_words_by_length</code>) once at startup and runs <code>difflib.get_close_matches(..., n=1, cutoff=0.6)</code> only on words within <code>MAX_LENGTH_DIFF = 2</code> characters.</p>
+        <div class="formula">difflib ratio = 2 * M / T &ge; 0.6 &nbsp;and&nbsp; |len(candidate) - len(word)| &le; 2</div>
+        <div class="example-box">
+          <strong>Worked example:</strong> <code>"wondrland"</code> (length 9) is absent from <code>known_words</code>, so <code>suggest_word()</code> checks only words of length 7–11 and suggests <code>"wonderland"</code>. Gibberish <code>"zzzzqqqq"</code> scores below <code>0.6</code> and returns <code>None</code>.
+        </div>
+
+        <div class="code-card">
+          <div class="code-path">src/spellcheck.py (lines 16–39)</div>
+          <pre><code># STUDENT WRITES: loading the word list
+def load_word_list(path: Path | str = DEFAULT_WORDS_PATH) -> set[str]:
+    """Load one word per line from path into a lowercase set of words."""
+    words: set[str] = set()
+    file_path = Path(path)
+    try:
+        with file_path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                word = line.strip().lower()
+                if word:
+                    words.add(word)
+    except OSError:
+        return set()
+    return words
+
+
+# STUDENT WRITES: membership check
+def is_known_word(word: str, known_words: set[str]) -> bool:
+    """Return True if normalized word exists in the known_words set."""
+    if not isinstance(word, str):
+        return False
+    cleaned = word.strip().lower()
+    return bool(cleaned) and cleaned in known_words</code></pre>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> With <code>SpellChecker({"cat", "hippopotamus"})</code>, what does <code>suggest_word("catsup")</code> return, and why?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>None</code>. <code>"catsup"</code> (length 6) is more than <code>MAX_LENGTH_DIFF = 2</code> characters away from both <code>"cat"</code> (3) and <code>"hippopotamus"</code> (12), so the candidate list is empty.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> On a 100,000-word list, roughly how many comparisons does a <code>list</code> scan vs. a <code>set</code> lookup make for a missing word?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">A <code>list</code> scan makes ~100,000 comparisons (checks every element before concluding it is absent); a <code>set</code> hashes the word once and checks ~1 slot.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.6 Mood Scoring -->
+      <section class="card" id="s3-6">
+        <h2>3.6 Lexicon-Based Mood Scoring</h2>
+        <p><code>src/mood.py</code> stores 24 upbeat words in <code>POSITIVE_WORDS</code> and 24 distress words in <code>NEGATIVE_WORDS</code> as disjoint dictionary keys. <code>score_mood()</code> sums <code>+1</code> for each positive word and <code>-1</code> for each negative word, and <code>classify_mood()</code> maps the net score to <code>"positive"</code>, <code>"negative"</code>, or <code>"neutral"</code> to index <code>MOOD_REPLIES</code>.</p>
+        <div class="formula">score = count(positive) - count(negative) &rarr; positive (&gt;0), negative (&lt;0), neutral (=0)</div>
+        <div class="example-box">
+          <strong>Worked example (mixed words):</strong> <code>"I am glad you came, but I feel sad and worried"</code> has 1 positive (<code>glad</code>) and 2 negative (<code>sad</code>, <code>worried</code>), giving <code>score = 1 - 2 = -1</code> (<code>"negative"</code>). Equal counts like <code>"I feel happy and sad today"</code> cancel to <code>0</code> (<code>"neutral"</code>).
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> What score and tone does <code>"I am not happy"</code> get in <code>MoodResponder</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>score = +1</code> and tone <code>"positive"</code>, because scoring is word-by-word and ignores negation words like <code>"not"</code>.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> What breaks if a word appears in both <code>POSITIVE_WORDS</code> and <code>NEGATIVE_WORDS</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">Each occurrence adds <code>+1</code> and <code>-1</code>, cancelling itself to <code>0</code> (and if combined into one dictionary, one sentiment would silently overwrite the other).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.7 Extension 1 -->
+      <section class="card" id="s3-7">
+        <h2>3.7 Extension 1: Cross-Session Name &amp; Mood Persistence</h2>
+        <p><code>src/user_profile.py</code> stores <code>{"user_name": ..., "last_mood": ...}</code> as JSON in <code>data/user_profile.json</code> (54 bytes for Angel / positive). On startup, if no name is saved, <code>extract_startup_name()</code> accepts bare names (<code>"angel"</code> &rarr; <code>"Angel"</code>), <code>"I'm Angel"</code>, or <code>"my name is Ada"</code>, while rejecting stopwords (<code>"ok"</code>, <code>"yes"</code>), mood words (<code>"tired"</code>), and rules (<code>"hello"</code>). On exit, <code>compute_session_mood()</code> sums <code>score_mood()</code> over user turns only and saves <code>last_mood</code> for the next session's greeting.</p>
+
+        <div class="code-card">
+          <div class="code-path">src/user_profile.py (lines 39–61)</div>
+          <pre><code>def load_profile(path: Path | str = DEFAULT_PROFILE_PATH) -> UserProfile:
+    """Load UserProfile from JSON at path, recovering safely if missing/corrupt."""
+    source = Path(path)
+    try:
+        raw_text = source.read_text(encoding="utf-8")
+        data = json.loads(raw_text)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return UserProfile()
+
+    if not isinstance(data, dict):
+        return UserProfile()
+
+    raw_name = data.get("user_name")
+    user_name = (
+        raw_name.strip()
+        if isinstance(raw_name, str) and raw_name.strip()
+        else None
+    )
+
+    raw_mood = data.get("last_mood")
+    last_mood = raw_mood if raw_mood in VALID_MOODS else None
+
+    return UserProfile(user_name=user_name, last_mood=last_mood)</code></pre>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> When no profile is saved and the user types <code>"ok"</code> at <code>"Bot: Hi! What is your name?"</code>, what happens to <code>profile.user_name</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>profile.user_name</code> stays <code>None</code> because <code>"ok"</code> is in <code>data/stopwords.txt</code>, so <code>extract_startup_name()</code> rejects it and lets normal fallback reply.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> Why is the module named <code>src/user_profile.py</code> instead of <code>src/profile.py</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">Python's standard library already has a built-in <code>profile</code> module, so naming our file <code>src/profile.py</code> would shadow it when running <code>python3 src/main.py</code>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.8 Extension 2 -->
+      <section class="card" id="s3-8">
+        <h2>3.8 Extension 2: Terminal Colours &amp; Pre-Rule Commands</h2>
+        <p><code>src/cli_ui.py</code> colours <code>"You: "</code> (cyan), <code>"Bot:"</code> (bold green), and bot reply text (yellow) using ANSI escape codes—but <code>should_use_color()</code> automatically disables them when output is not a <span class="term" tabindex="0" data-def="Teletypewriter: an interactive terminal stream where stream.isatty() returns True.">TTY</span> or when <code>NO_COLOR</code> is set. Before rules or name capture run, <code>parse_slash_command()</code> matches standalone <code>/command</code> tokens (<code>/help</code>, <code>/clear</code>, <code>/history</code>) without recording them in <code>session.turns</code>.</p>
+
+        <div class="code-card">
+          <div class="code-path">src/cli_ui.py (lines 57–84)</div>
+          <pre><code>def parse_slash_command(message: str) -> str | None:
+    """Return lowercased command name for standalone '/cmd', else None."""
+    if not isinstance(message, str):
+        return None
+    match = COMMAND_PATTERN.fullmatch(message)
+    if match:
+        return match.group(1).lower()
+    return None
+
+
+def handle_slash_command(
+    command: str,
+    session: ChatSession,
+    use_color: bool = False,
+) -> str:
+    """Execute a slash command without mutating session state."""
+    if command == "help":
+        return HELP_TEXT
+    if command == "clear":
+        return CLEAR_SCREEN_ANSI if use_color else "Screen cleared."
+    if command == "history":
+        if not session.turns:
+            return "No turns in this session yet."
+        return "\n".join(
+            f"{idx}. {speaker}: {text}"
+            for idx, (speaker, text) in enumerate(session.turns, start=1)
+        )
+    return f"Unknown command '/{command}'. Type /help to see available commands."</code></pre>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> What does <code>parse_slash_command("I want tea/coffee")</code> return, and what happens in <code>run_chat()</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">It returns <code>None</code> because <code>COMMAND_PATTERN</code> requires a leading <code>/</code> at the start of the string, so <code>"I want tea/coffee"</code> goes through normal chat and is saved in <code>session.turns</code>.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> Why does <code>should_use_color()</code> check <code>isatty()</code> and <code>NO_COLOR</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">So piped output, redirected files, and <code>unittest</code> streams receive 0 raw <code>\x1b</code> escape codes, keeping automated tests and logs clean.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.9 Extension 3 -->
+      <section class="card" id="s3-9">
+        <h2>3.9 Extension 3: Ghanaian Greetings &amp; Phrases</h2>
+        <p><code>src/ghana_rules.py</code> defines 15 rules in <code>GHANA_RULES</code> for Twi (<code>Akwaaba</code>, <code>Maakye</code>, <code>Maaha</code>, <code>Maadwo</code>, <code>Ɛte sɛn?</code>, <code>Me ho yɛ</code>, <code>Medaase</code>, <code>Yɛbɛhyia</code>, <code>Nante yie</code>), Ewe (<code>Woezɔ</code>, <code>Akpe kaka</code>, <code>Akpe</code>), and Ghanaian chat words (<code>chale</code>, <code>eii</code>, <code>how far</code>), checked <strong>after</strong> <code>RULES</code>. Each special-letter rule matches both Unicode (<code>ɛ</code>, <code>ɔ</code>) and ASCII (<code>e</code>, <code>o</code>), and <code>GHANA_WORDS</code> (25 words) is passed via <code>extra_words=GHANA_WORDS</code> to <code>SpellChecker.from_file()</code> in <code>run_chat()</code> so Ghanaian phrases produce 0 spelling alerts.</p>
+
+        <div class="code-card">
+          <div class="code-path">src/ghana_rules.py (lines 68–77)</div>
+          <pre><code>def find_ghana_reply(message: str) -> str | None:
+    """Return the first matching Ghanaian phrase reply, or None."""
+    if not isinstance(message, str) or not message.strip():
+        return None
+
+    for pattern, reply in GHANA_RULES.items():
+        if re.search(pattern, message, re.IGNORECASE):
+            return reply
+
+    return None</code></pre>
+        </div>
+
+        <div class="qa-block">
+          <div class="qa-item">
+            <p><strong>Q1 (Predict):</strong> What does <code>find_reply("Hello, akwaaba")</code> return, and why?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer"><code>"Hello! How can I help you today?"</code>, because <code>find_reply()</code> checks English <code>RULES</code> before calling <code>find_ghana_reply()</code>.</div>
+          </div>
+          <div class="qa-item">
+            <p><strong>Q2:</strong> Why is <code>r"\bakpe kaka\b"</code> placed before <code>r"\bakpe\b"</code> in <code>GHANA_RULES</code>?</p>
+            <button type="button" class="toggle-btn" onclick="toggleAns(this)">Show answer</button>
+            <div class="answer">If <code>r"\bakpe\b"</code> came first, it would match the first word of <code>"Akpe kaka"</code> and shadow the more specific <code>"Thank you very much!"</code> reply.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Departures from Theory -->
+      <section class="card" id="departures">
+        <h2>4. Where the Code Departs from Theory</h2>
+        <ul>
+          <li><strong>Whitespace tokenization vs. linguistic tokenization:</strong> <code>clean_words()</code> splits only on whitespace, so hyphenated or em-dashed tokens like <code>"rabbit-hole"</code> stay joined and won't match <code>"rabbit"</code>.</li>
+          <li><strong>Word-by-word sentiment vs. grammar-aware NLP:</strong> <code>score_mood()</code> ignores negation (<code>"I am not happy"</code> scores <code>+1</code>) and sarcasm.</li>
+          <li><strong>Same-minute history overwrite:</strong> <code>build_history_path()</code> uses minute precision (<code>session-YYYY-MM-DD-HHMM.txt</code>), so two sessions ending in the same minute overwrite each other (a simpler design than adding seconds or counters).</li>
+          <li><strong><code>difflib</code> + length index vs. full Levenshtein DP:</strong> Using <code>difflib.get_close_matches</code> with <code>MAX_LENGTH_DIFF = 2</code> avoids implementing a full edit-distance matrix while staying fast on 370,105 words.</li>
+          <li><strong>Single-user JSON profile:</strong> One <code>data/user_profile.json</code> file assumes one user per workspace.</li>
+        </ul>
+      </section>
+
+      <!-- 5. How to Verify It -->
+      <section class="card" id="verify">
+        <h2>5. How to Verify It</h2>
+        <p>All automated tests use Python's standard library <code>unittest</code>, <code>tempfile.TemporaryDirectory()</code>, and <code>unittest.mock.patch</code> (mocking <code>builtins.input</code> and <code>sys.stdout</code>, passing <code>history_dir=tmpdir</code> and <code>profile_path=None</code> or a temporary path) so tests never modify real <code>history/</code> transcripts or <code>data/user_profile.json</code>.</p>
+        <div class="formula">python3 -m unittest discover -s tests &nbsp;&rarr;&nbsp; Ran 97 tests in 7.279s — OK</div>
+        <table>
+          <thead>
+            <tr><th>Test File</th><th>What It Verifies</th><th>Tests</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>tests/test_rule_responder.py</code></td><td>9 rules, case-insensitivity, priority, empty input, <code>bye</code>/<code>goodbye</code></td><td>12</td></tr>
+            <tr><td><code>tests/test_markov_generator.py</code></td><td><code>clean_words</code>, <code>count_words</code>, <code>build_successor_map</code>, seeded runs, 15 words</td><td>12</td></tr>
+            <tr><td><code>tests/test_conversation_memory.py</code></td><td><code>ChatSession</code> turns, name memory, <code>save</code>/<code>load</code>, timestamped path</td><td>12</td></tr>
+            <tr><td><code>tests/test_trigram_model.py</code></td><td><code>build_trigram_map</code>, <code>--model</code> flag, trigram&rarr;bigram fallback, 14,735 / 22,936 keys</td><td>10</td></tr>
+            <tr><td><code>tests/test_spell_checker.py</code></td><td>370,105-word <code>set</code> load, <code>is_known_word</code>, length index, <code>cutoff=0.6</code></td><td>9</td></tr>
+            <tr><td><code>tests/test_mood_replies.py</code></td><td>Disjoint lists, positive/negative/neutral/mixed scoring, seeded pools</td><td>10</td></tr>
+            <tr><td><code>tests/test_history_analyser.py</code></td><td>Numbered/filename selection, user-only counts, 1,298 stopwords, top 10 ties</td><td>9</td></tr>
+            <tr><td><code>tests/test_persistent_user_name.py</code></td><td>54-byte JSON profile, corrupt recovery, bare/<code>I'm</code> filter, mood carryover</td><td>7</td></tr>
+            <tr><td><code>tests/test_colours_and_commands.py</code></td><td>TTY/<code>NO_COLOR</code>, 0 escape codes in non-TTY, <code>/help</code>/<code>/clear</code>/<code>/history</code>, slash sentences</td><td>7</td></tr>
+            <tr><td><code>tests/test_ghana_flavour.py</code></td><td>15 Twi/Ewe/chat rules (Unicode + ASCII), <code>ɛ</code>/<code>ɔ</code>/<code>ŋ</code>, 0 false spell alerts</td><td>9</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6. Glossary -->
+      <section class="card" id="glossary">
+        <h2>6. Glossary</h2>
+        <ul>
+          <li><strong>ANSI escape code:</strong> Special character sequence starting with <code>\x1b[</code> that tells a terminal to change text colour or clear the screen.</li>
+          <li><strong>Bigram / Trigram:</strong> A sequence of 2 consecutive words (bigram) or 3 consecutive words (trigram) used as a Markov dictionary key.</li>
+          <li><strong>Class / Instance:</strong> A blueprint (<code>class</code>) vs. a live object created from it (<code>ChatSession()</code>) holding its own <code>self</code> attributes.</li>
+          <li><strong>Dataclass:</strong> A Python class decorated with <code>@dataclass</code> that auto-generates <code>__init__</code>, <code>__repr__</code>, and <code>==</code>.</li>
+          <li><strong>JSON:</strong> JavaScript Object Notation—a human-readable text format for saving key-value data via Python's <code>json</code> module.</li>
+          <li><strong>Markov chain:</strong> A sequence model where the next word is chosen randomly from words that followed the current key in a training text.</li>
+          <li><strong>Regular expression (regex):</strong> A pattern string (matched via <code>re</code>) that finds text structures such as word boundaries (<code>\b</code>) and capture groups.</li>
+          <li><strong>Set:</strong> A hash-table collection of unique items supporting <code>O(1)</code> average-time membership checks (<code>word in known_words</code>).</li>
+          <li><strong>Stopwords:</strong> Common function words (like <code>the</code>, <code>and</code>, <code>is</code>) optionally excluded when counting meaningful words.</li>
+          <li><strong>TTY:</strong> An interactive terminal stream where <code>sys.stdout.isatty()</code> returns <code>True</code> (false when output is piped or redirected).</li>
+          <li><strong>Tuple:</strong> An immutable sequence (<code>(w1, w2)</code>) that is hashable and can serve as a dictionary key.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleAns(btn) {
+      const ans = btn.nextElementSibling;
+      const open = ans.classList.toggle("open");
+      btn.textContent = open ? "Hide answer" : "Show answer";
+    }
+
+    // JS illustration of src/responder.py RULES priority
+    const jsRules = [
+      { name: "Name capture", re: /\bmy name is ([A-Za-z][A-Za-z'-]*)/i, reply: (m) => `Nice to meet you, ${m[1]}.` },
+      { name: "Farewell", re: /\b(bye|goodbye)\b/i, reply: () => "Goodbye! Have a great day." },
+      { name: "Name recall", re: /\b(what is my name|do you know my name|who am i)\b/i, reply: () => "You haven't told me your name yet." },
+      { name: "Bot identity", re: /\b(who are you|what are you|what is your name)\b/i, reply: () => "I am a CS 212 rule-based chat bot." },
+      { name: "Thanks", re: /\b(thanks|thank you)\b/i, reply: () => "You're welcome!" },
+      { name: "Greeting", re: /\b(hello|hi|hey)\b/i, reply: () => "Hello! How can I help you today?" }
+    ];
+
+    function testRuleOrder() {
+      const msg = document.getElementById("ruleInput").value;
+      const out = document.getElementById("ruleOut");
+      if (!msg.trim()) {
+        out.textContent = 'Empty check -> "Say something and I will reply."';
+        return;
+      }
+      const matches = [];
+      let winner = null;
+      for (const r of jsRules) {
+        const m = msg.match(r.re);
+        if (m) {
+          matches.push(r.name);
+          if (!winner) winner = r.reply(m);
+        }
+      }
+      if (winner) {
+        out.textContent = `Matched rules: [${matches.join(", ")}]\nFirst match wins -> "${winner}"`;
+      } else {
+        out.textContent = "Matched rules: none -> falls through to GHANA_RULES, then mood + Markov.";
+      }
+    }
+
+    // JS illustration of src/markov.py trigram-to-bigram fallback on "a b c d e c d"
+    const trigramMap = {
+      "a b c": ["d"],
+      "b c d": ["e"],
+      "c d e": ["c"],
+      "d e c": ["d"]
+    };
+    const bigramMap = {
+      "a b": ["c"], "b c": ["d"], "c d": ["e"], "d e": ["c"], "e c": ["d"]
+    };
+    let chain = ["a", "b", "c"];
+
+    function renderMarkov(note) {
+      document.getElementById("markovOut").textContent =
+        `Current words (${chain.length}/9): ${chain.join(" ")}\n${note}`;
+    }
+
+    function stepMarkov() {
+      if (chain.length >= 9) {
+        renderMarkov("Reached target word_count = 9.");
+        return;
+      }
+      const tri = `${chain[chain.length - 3]} ${chain[chain.length - 2]} ${chain[chain.length - 1]}`;
+      if (trigramMap[tri]) {
+        const next = trigramMap[tri][0];
+        chain.push(next);
+        renderMarkov(`Trigram ("${tri}") -> "${next}"`);
+      } else {
+        const bi = `${chain[chain.length - 2]} ${chain[chain.length - 1]}`;
+        const next = bigramMap[bi][0];
+        chain.push(next);
+        renderMarkov(`Trigram ("${tri}") had 0 successors -> fell back to Bigram ("${bi}") -> "${next}"`);
+      }
+    }
+
+    function resetMarkov() {
+      chain = ["a", "b", "c"];
+      renderMarkov('Started from user trigram ("a", "b", "c"). Click Next Step.');
+    }
+
+    testRuleOrder();
+    resetMarkov();
+  </script>
+</body>
+</html>
